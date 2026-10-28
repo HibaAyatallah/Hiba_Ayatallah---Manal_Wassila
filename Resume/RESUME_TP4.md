@@ -1,6 +1,6 @@
 # Compte rendu : Tests approfondis, qualité logicielle et garde-fous (TP4)
 
-**Binôme :** Manal Wassila ([@manalwassila](https://github.com/manalwassila)) et Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah))  
+**Binôme :** Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah)) et Manal Wassila ([@manalwassila](https://github.com/manalwassila))  
 **Dépôt :** [https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila](https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila)  
 **Date :** 21 octobre 2026  
 **Module :** Développement et déploiement d'applications intelligentes — Pr. A. Larhlimi  

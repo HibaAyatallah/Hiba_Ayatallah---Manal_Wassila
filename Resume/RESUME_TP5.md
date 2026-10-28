@@ -1,6 +1,6 @@
 # Compte rendu : L'interface utilisateur Streamlit et le découplage client-serveur (TP5)
 
-**Binôme :** Manal Wassila ([@manalwassila](https://github.com/manalwassila)) et Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah))  
+**Binôme :** Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah)) et Manal Wassila ([@manalwassila](https://github.com/manalwassila))  
 **Dépôt :** [https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila](https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila)  
 **Date :** 21 octobre 2026  
 **Module :** Développement et déploiement d'applications intelligentes — Pr. A. Larhlimi  
@@ -137,17 +137,14 @@ class Reponse:
 - **Conformité :** Validé.
 
 ### T33 · Traitement d'un lot d'avis (`data/avis_exemple.csv`)
-- **Fichier chargé :** `data/avis_exemple.csv` (6 lignes).
+- **Fichier chargé :** `data/avis_exemple.csv` (242 avis clients).
 - **Tableau de résultats :**
-  1. *Livraison rapide, produit conforme, très satisfait* -> `Avis positif` (0.7770)
-  2. *Produit cassé et service injoignable, à fuir* -> `Avis négatif` (0.7465)
-  3. *Emballage soigné, notice claire* -> `Avis positif` (0.7142)
-  4. *Commande jamais reçue, remboursement en attente* -> `Avis négatif` (0.8002)
-  5. *xqzvb wlkptr grombu* -> `Je ne sais pas : à faire vérifier par un humain` (0.5162)
-  6. *Pas déçu du tout, je recommande* -> `Avis positif` (0.6180)
-- **Distribution obtenue :** `{'INDETERMINE': 1, 'NEGATIVE': 2, 'POSITIVE': 3}`.
+  - **94 avis classés en `Avis positif` (38,8 %)** : ex. *"Service excellent, livraison avant l'heure prévue"*, *"Très bonne qualité, je suis vraiment satisfaite"*.
+  - **14 avis classés en `Avis négatif` (5,8 %)** : ex. *"Livraison en retard et vendeur injoignable"*, *"Colis ouvert et article complètement abîmé"*.
+  - **134 avis classés en `INDETERMINE` (55,4 %)** : avis descriptifs ou factuels sous le seuil d'abstention de 0.60 orientés vers l'arbitrage humain.
+- **Distribution obtenue :** `{'INDETERMINE': 134, 'NEGATIVE': 14, 'POSITIVE': 94}`.
 - **Export :** Le bouton déclenche le téléchargement du fichier `resultats.csv` annoté.
-- **Taux d'automatisation :** 5 avis traités automatiquement (83,3 %), 1 avis orienté vers l'arbitrage humain (16,7 %).
+- **Taux de traitement :** 108 avis classés automatiquement avec forte confiance (44,6 %), 134 avis orientés vers la vérification humaine (55,4 %).
 - **Conformité :** Validé.
 
 ### T34 · Intégration continue (GitHub Actions)

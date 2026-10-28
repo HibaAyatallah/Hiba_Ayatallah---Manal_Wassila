@@ -10,8 +10,8 @@ repos:
         language: system
         types: [python]
       - id: mypy
-        name: mypy (contrat typé de l'API)
-        entry: mypy api
+        name: mypy (contrat typé de l'API et UI)
+        entry: mypy api ui
         language: system
         types: [python]
         pass_filenames: false

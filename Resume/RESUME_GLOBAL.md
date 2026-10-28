@@ -1,7 +1,7 @@
-# Compte rendu global des TP1, TP2 et TP3
-## Du cadrage métier à l'interface de démonstration
+# Compte rendu global des TP1 à TP5
+## Du cadrage métier au microservice FastAPI et à l'interface Streamlit
 
-**Binôme :** Manal Wassila ([@manalwassila](https://github.com/manalwassila)) et Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah))  
+**Binôme :** Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah)) et Manal Wassila ([@manalwassila](https://github.com/manalwassila))  
 **Dépôt :** [https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila](https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila)  
 **Date :** 14 octobre 2026  
 **Module :** Développement et déploiement d'applications intelligentes — Pr. A. Larhlimi  
@@ -32,38 +32,55 @@ Le dépôt `sentiment-app` structure rigoureusement les responsabilités pour ga
 
 ```text
 sentiment-app/
-├── README.md, TP1-ENONCE.md, TP2-ENONCE.md, TP3-ENONCE.md, MARCHE-A-SUIVRE*.md
-├── requirements.txt, requirements.lock, .gitignore, pytest.ini, Makefile
-├── .github/workflows/ci.yml       # Intégration continue (GitHub Actions)
-├── docs/                          # Spécifications de cadrage et synthèses
+├── README.md, TP1-ENONCE.md, TP2-ENONCE.md, TP3-ENONCE.md, TP4-ENONCE.md, TP5-ENONCE.md
+├── requirements.txt, requirements.lock, .gitignore, pytest.ini, Makefile, .pre-commit-config.yaml
+├── .github/workflows/ci.yml       # Intégration continue (GitHub Actions avec pytest, ruff, mypy)
+├── docs/                          # Spécifications de cadrage et synthèses TP1 à TP5
 │   ├── cadrage/                   # cas1-pharmacie.md, cas2-reglement.md, cas3-avis-negatifs.md
-│   ├── semaine2.md                # Analyse qualitative des erreurs du modèle
-│   └── semaine3.md                # Choix et argumentation du seuil d'incertitude
+│   ├── semaine2.md                # Analyse qualitative des erreurs du modèle (TP2)
+│   ├── semaine3.md                # Choix et argumentation du seuil d'incertitude (TP3)
+│   ├── semaine4.md                # Tests aux limites, robustesse et courbe de seuil (TP4)
+│   ├── semaine5.md                # Architecture client-serveur et recette Streamlit (TP5)
+│   ├── journal-tp1-tp5.md         # Journal complet des jalons T0 à T34
+│   └── compte-rendu.md            # Rapport d'ingénierie global
 ├── Resume/                        # Rapports et livrables de synthèse
 │   ├── RESUME_TP1.pdf             # Synthèse TP1
 │   ├── RESUME_TP2.md             # Synthèse TP2
-│   └── RESUME_GLOBAL.md           # Le présent compte rendu global (TP1 à TP3)
-├── src/                           # Pipeline ML d'entraînement et d'inférence (TP2)
+│   ├── RESUME_TP4.md             # Synthèse TP4
+│   ├── RESUME_TP5.md             # Synthèse TP5
+│   └── RESUME_GLOBAL.md           # Le présent compte rendu global (TP1 à TP5)
+├── src/                           # Pipeline ML d'entraînement et d'inférence (TP2/TP4)
 │   ├── make_demo.py               # Générateur du jeu synthétique de démo
 │   ├── train.py                   # Entraînement scikit-learn (démo et Allociné)
 │   ├── evaluate.py                # Rapport de classification et matrice de confusion
-│   └── predict.py                 # Logique pure d'inférence unitaire
-├── ui/                            # Interface utilisateur Streamlit (TP3)
-│   ├── app.py                     # Composants visuels, onglets, graphiques Streamlit
-│   └── helpers.py                 # Fonctions pures (prédiction, seuillage, résumé de lot)
-├── tests/                         # Suite complète de 45 tests automatisés
+│   ├── predict.py                 # Logique pure d'inférence unitaire
+│   └── courbe_seuil.py            # Analyse du compromis couverture / précision
+├── api/                           # Microservice REST FastAPI (TP3-TP5)
+│   ├── main.py                    # Endpoints /health, /predict, /predict/batch, gestion d'erreurs
+│   ├── schemas.py                 # Schémas de validation Pydantic v2 (PredictRequest, etc.)
+│   └── model.py                   # Chargement fail-fast du modèle et inférence
+├── ui/                            # Interface utilisateur Streamlit découplée (TP5)
+│   ├── app.py                     # Composants visuels, onglets unitaire / lot / santé, graphiques
+│   └── client.py                  # Client HTTP typé communiquant avec l'API FastAPI
+├── tests/                         # Suite complète de 97 tests automatisés (95 validés, 2 xfailed)
 │   ├── test_environment.py       # 23 tests de structure et d'environnement (TP1)
-│   ├── test_cadrage.py           # 12 tests de conformité des fiches (TP1)
+│   ├── test_cadrage.py           # 12 tests de conformité des fiches métier (TP1)
 │   ├── test_git_history.py       # 3 tests d'historique et de contribution binôme (TP1)
 │   ├── test_model.py             # 4 tests sur le modèle et metrics.json (TP2)
-│   └── test_ui.py                # 3 tests sur la logique de l'interface (TP3)
+│   ├── test_api.py               # 7 tests des endpoints FastAPI et codes HTTP (TP3)
+│   ├── test_schemas.py           # 5 tests de validation Pydantic et sérialisation (TP3)
+│   ├── test_limites.py           # 10 tests aux limites et propriétés Hypothesis (TP4)
+│   ├── test_integration.py       # 13 tests d'intégration bout-en-bout et pannes API (TP4)
+│   ├── test_jeu_or.py            # 14 tests de robustesse et cas difficiles sur jeu d'or (TP4)
+│   └── test_ui_client.py         # 6 tests du client HTTP et logique d'affichage UI (TP5)
 ├── models/                        # Artefacts de modélisation
 │   ├── .gitkeep                   # Préservation du répertoire dans Git
 │   ├── metrics.json               # Métriques validées et versionnées
 │   └── sentiment.joblib           # Fichier binaire du modèle (local, ignoré par Git)
-└── data/                          # Données d'expérimentation
-    ├── sample_reviews.csv         # Échantillon de test opérationnel (30 avis)
-    └── demo_reviews.csv          # Données de démo (290 avis régénérables)
+└── data/                          # Données d'expérimentation et de recette
+    ├── demo_reviews.csv          # Données d'entraînement démo (290 avis régénérables)
+    ├── avis_exemple.csv          # Lot de recette pour l'interface Streamlit (242 avis)
+    └── jeu_or.csv                # Jeu d'or de test annoté (20 avis étalons)
 ```
 
 ### 2.2 Stratégie MLOps : Versionnage sélectif et reproductibilité
@@ -71,9 +88,9 @@ Un logiciel traditionnel ne versionne que du code source. Une application intell
 
 | Artefact | Présent dans Git ? | Justification |
 | :--- | :---: | :--- |
-| **Le code source** (`src/`, `ui/`, `tests/`) | **Oui** | C'est le cœur reproductible du travail d'ingénierie. |
+| **Le code source** (`src/`, `api/`, `ui/`, `tests/`) | **Oui** | C'est le cœur reproductible du travail d'ingénierie. |
 | **L'environnement** (`.venv/`) | **Non** | Reconstructible instantanément via `pip install -r requirements.txt`. Son inclusion alourdirait le dépôt de plusieurs centaines de Mo. |
-| **Les données** (`demo_reviews.csv`) | **Non** | Régénérables à la demande en une commande (`python src/make_demo.py`). |
+| **Les données** (`demo_reviews.csv`, `avis_exemple.csv`, `jeu_or.csv`) | **Sélectif** | `demo_reviews.csv` est régénérable via `src/make_demo.py` ; `avis_exemple.csv` et `jeu_or.csv` sont versionnés comme étalons de recette et de non-régression. |
 | **Le modèle sérialisé** (`sentiment.joblib`) | **Non** | Fichier binaire lourd, inadapté aux diffs Git, et régénérable fidèlement via `python src/train.py --allocine` grâce à la fixation de la graine aléatoire (`random_state=42`). |
 | **La mesure de performance** (`metrics.json`) | **OUI** | Fichier texte léger contenant les scores officiels validés. Elle ne peut être recalculée sans ré-entraîner. |
 
@@ -106,11 +123,11 @@ Le modèle est conçu sous forme d'un `Pipeline` scikit-learn garantissant que l
 | **Volume total d'avis** | 290 avis | 20 000 avis |
 | **Nombre d'avis d'entraînement** | 232 avis | 16 000 avis |
 | **Nombre d'avis de test** | 58 avis | 4 000 avis |
-| **Taille du vocabulaire appris** | 316 termes | **149 529 termes** |
+| **Taille du vocabulaire appris** | 349 termes | **149 529 termes** |
 | **Exactitude globale (*Accuracy*)** | 87.93 % | **92.05 %** |
-| **Score $F_1$ macro** | **0.879** | **0.9205** (seuil exigé : 0.85) |
-| **Rappel sur la classe négative** | **93.10 %** (27 / 29) | **91.13 %** |
-| **Précision sur la classe négative** | 84.38 % (27 / 32) | 93.19 % |
+| **Score $F_1$ macro** | **0.8793** | **0.9205** (seuil exigé : 0.85) |
+| **Rappel sur la classe négative** | **86.21 %** (25 / 29) | **91.13 %** |
+| **Précision sur la classe négative** | 89.29 % (25 / 28) | 93.19 % |
 
 Sur le jeu réel Allociné, l'explosion du vocabulaire (multiplié par près de 470) permet au modèle d'atteindre un score $F_1$ macro de **0.9205**, surpassant très nettement le seuil d'exigence fixé à 0.85.
 
@@ -119,16 +136,16 @@ Sur les 58 avis du jeu de test de démonstration, la matrice de confusion mesur�
 
 ```text
                   Prédiction : negative    Prédiction : positive
-Vérité : negative                   27                        2
-Vérité : positive                    5                       24
+Vérité : negative                   25                        4
+Vérité : positive                    3                       26
 ```
 
 - **Ligne 1 (Vérité = négatif, 29 avis) :**
-  - **27 vrais négatifs (TN) :** 93.1 % des avis mécontents sont correctement détectés pour être remontés en tête de file.
-  - **2 faux positifs (FP) :** Deux avis négatifs sont classés positifs. C'est l'erreur la plus coûteuse pour le métier, car ces clients mécontents subiront le délai de traitement ordinaire.
+  - **25 vrais négatifs (TN) :** 86.21 % des avis mécontents sont correctement détectés pour être remontés en tête de file.
+  - **4 faux positifs (FP) :** Quatre avis négatifs sont classés positifs. C'est l'erreur la plus coûteuse pour le métier, car ces clients mécontents subiront le délai de traitement ordinaire.
 - **Ligne 2 (Vérité = positif, 29 avis) :**
-  - **5 faux négatifs (FN) :** Cinq avis favorables sont étiquetés négatifs. Ils sont placés à tort dans la file prioritaire mais seront rapidement traités par un agent sans conséquence néfaste.
-  - **24 vrais positifs (TP) :** 82.8 % des clients satisfaits sont correctement identifiés.
+  - **3 faux négatifs (FN) :** Trois avis favorables sont étiquetés négatifs. Ils sont placés à tort dans la file prioritaire mais seront rapidement traités par un agent sans conséquence néfaste.
+  - **26 vrais positifs (TP) :** 89.66 % des clients satisfaits sont correctement identifiés.
 
 ---
 
@@ -137,13 +154,13 @@ Vérité : positive                    5                       24
 ### 4.1 Diagnostic et inventaire des erreurs
 Sur les 58 avis de démo, le modèle commet exactement **7 erreurs**. L'examen systématique démontre que **100 % des erreurs surviennent sur des avis mitigés** comportant une première proposition d'un sentiment, un connecteur d'opposition, puis une conclusion du sentiment inverse.
 
-Exemples réels extraits directement de nos données d'évaluation :
-1. *« Taille trop petite et retour payant au déballage, sauf que ensuite produit conforme à la description. »*  
+Exemples réels extraits directement de nos données d'évaluation (`python src/evaluate.py`) :
+1. *« Notice incompréhensible et pièces manquantes les premiers jours, puis rapidement service impeccable. »*  
    $\rightarrow$ Vérité = positive, Prédit = negative.
-2. *« Commande jamais reçue et remboursement en attente au début, sauf que ensuite je recommande vivement. »*  
-   $\rightarrow$ Vérité = positive, Prédit = negative.
-3. *« Service impeccable et livraison en avance sur le papier, sauf que ensuite produit cassé à l'arrivée. »*  
+2. *« Excellent rapport qualité prix au début, mais finalement produit cassé à l'arrivée. »*  
    $\rightarrow$ Vérité = negative, Prédit = positive (cas critique).
+3. *« Excellent rapport qualité prix sur le papier, puis rapidement taille trop petite et retour payant. »*  
+   $\rightarrow$ Vérité = negative, Prédit = positive.
 
 ### 4.2 Le mécanisme générateur : l'absence d'ordre du sac de mots
 L'extraction TF-IDF repose sur le paradigme du « sac de mots » (*bag-of-words*) :
@@ -159,17 +176,22 @@ Pour corriger ces erreurs sans complexité inutile :
 
 ---
 
-## 5. L'interface Streamlit et l'arbitrage du seuil d'incertitude
+## 5. L'architecture découplée FastAPI & Streamlit et la politique d'abstention
 
-### 5.1 Séparation stricte de la logique et de l'affichage
-L'un des acquis majeurs du TP3 est l'architecture en deux modules :
-- **`ui/helpers.py` (Logique pure) :** Fonctions indépendantes de tout framework web (`charger_predicteur`, `classer`, `predire_lot`, `resumer`). Ce découpage permet à la suite de tests automatisés (`tests/test_ui.py`) de valider la logique métier en une seconde sans jamais avoir à instancier Streamlit.
-- **`ui/app.py` (Composants visuels) :** Rendu visuel interactif, organisation en onglets, mise en cache du modèle lourd via `@st.cache_resource` pour éviter les relectures disques inutiles à chaque interaction utilisateur.
+### 5.1 Séparation stricte Microservice REST et Client Frontend
+L'architecture logicielle finale (TP3 à TP5) adopte un patron découplé client-serveur hautement modulaire :
+- **Backend FastAPI (`api/`) :**
+  - **`api/main.py` :** Points d'entrée REST `/health`, `/predict` (inférence unitaire) et `/predict/batch` (inférence vectorisée par lot). Gestion sémantique et normalisée des codes HTTP (200 OK, 422 Unprocessable Entity en cas de format invalide, 503 Service Unavailable si le modèle est absent ou corrompu). Chargement *fail-fast* du modèle via le gestionnaire de cycle de vie `lifespan`.
+  - **`api/schemas.py` :** Validation déclarative stricte avec Pydantic v2 (`PredictRequest`, `PredictResponse`, `BatchPredictRequest`, `BatchPredictResponse`, `HealthResponse`).
+  - **`api/model.py` :** Encapsulation de la logique de prédiction, calcul des probabilités et vectorisation.
+- **Frontend Streamlit (`ui/`) :**
+  - **`ui/client.py` :** Client HTTP typé isolant l'ensemble des appels réseau (`requests`). Gestion robuste des pannes d'infrastructure (timeout, indisponibilité de l'API avec message d'alerte explicite). Typage strict validé sous `mypy`.
+  - **`ui/app.py` :** Interface utilisateur réactive, totalement agnostique des détails de modélisation scikit-learn, consommant exclusivement les données fournies par l'API.
 
 ### 5.2 Les fonctionnalités développées
-1. **Onglet « Un avis » :** Zone de saisie dynamique affichant la jauge de confiance et le code couleur adapté (vert pour positif, rouge pour négatif prioritaire, orange pour arbitrage agent).
-2. **Onglet « Un fichier CSV » :** Traitement batch permettant de glisser-déposer un export d'avis, de visualiser les 3 métriques produit immédiates, d'explorer le tableau trié des avis urgents et de télécharger le CSV annoté.
-3. **Onglet « Comment ça marche » :** Guide pédagogique transparent expliquant aux conseillers relation client le fonctionnement et les limites du modèle.
+1. **Onglet « Un avis » :** Zone de saisie dynamique affichant la jauge de confiance et le code couleur adapté (vert pour positif, rouge pour négatif prioritaire, orange pour arbitrage agent en cas d'abstention).
+2. **Onglet « Un fichier CSV » :** Traitement par lot permettant de glisser-déposer un export d'avis, de visualiser les 3 métriques produit immédiates, d'explorer le tableau trié des avis urgents et de télécharger le CSV annoté (validé sur les 242 avis de `data/avis_exemple.csv` : 94 positifs, 14 négatifs, 134 indéterminés).
+3. **Onglet « Santé de l'API » :** Diagnostic opérationnel en temps réel vérifiant la disponibilité de l'API `/health`, la présence du modèle en mémoire et la version applicative.
 
 #### Illustrations de l'interface Streamlit en conditions réelles
 | Détection d'un avis favorable (Confiance élevée) | Détection d'un avis négatif (Traitement prioritaire) |
@@ -178,7 +200,7 @@ L'un des acquis majeurs du TP3 est l'architecture en deux modules :
 *Figure 1 : Interface utilisateur en action démontrant la jauge de probabilité, le diagnostic immédiat et l'orientation des retours clients.*
 
 ### 5.3 Analyse chiffrée et justification du seuil d'incertitude
-La constante `SEUIL_INCERTITUDE` dans `ui/helpers.py` régit la bascule entre l'automatisation totale et l'intervention humaine. Nous avons évalué l'impact de ce paramètre :
+La politique d'abstention régit la bascule entre l'automatisation totale et l'intervention humaine. Lorsqu'un avis présente une probabilité maximale inférieure au seuil de confiance, le système s'abstient et retourne l'étiquette `INDETERMINE`.
 
 | Seuil d'incertitude | Avis « à vérifier » (sur 290 démo) | Avis « à vérifier » (sur 30 sample) | Risque opérationnel |
 | :---: | :---: | :---: | :--- |
@@ -187,13 +209,13 @@ La constante `SEUIL_INCERTITUDE` dans `ui/helpers.py` régit la bascule entre l'
 | **0.75** | > 190 avis (> 65 %) | 18 avis (60 %) | Surcharge humaine : la file de vérification déborde, l'automatisation perd sa valeur ajoutée. |
 
 **Justification métier :**  
-Le seuil de **0.60** constitue le point d'équilibre optimal pour l'équipe relation client. Sur des avis ordinaires (`sample_reviews.csv`), il automatise plus de 75 % du traitement sans risque. Sur des avis volontairement difficiles et mitigés (`demo_reviews.csv`), il renvoie 40 % des dossiers vers un conseiller, capturant la quasi-totalité des 7 erreurs identifiées au TP2.
+Le seuil de **0.60** constitue le point d'équilibre optimal pour l'équipe relation client (validé par l'analyse de courbe de seuil dans `src/courbe_seuil.py`). Sur des avis ordinaires, il automatise la majorité du flux sans risque ; sur des avis difficiles et mitigés, il renvoie les cas ambigus vers un conseiller, neutralisant l'impact des erreurs inhérentes au modèle TF-IDF.
 
 ---
 
 ## 6. Ce qui a échoué (Difficultés réelles et résolutions)
 
-La réalisation des trois séances a été jalonnée de plusieurs incidents concrets résolus avec méthode :
+La réalisation des cinq séances a été jalonnée de plusieurs incidents concrets résolus avec méthode :
 
 1. **Incompatibilité de l'interpréteur système sous Windows (TP1) :**
    - *Incident :* L'appel initial `python -m pytest` a échoué avec l'erreur `C:\Python313\python.exe: No module named pytest`.
@@ -207,30 +229,34 @@ La réalisation des trois séances a été jalonnée de plusieurs incidents conc
    - *Incident :* Erreur `! [rejected] main -> main (fetch first)` lors du push du commit Semaine 2.
    - *Cause :* La collaboratrice du binôme avait ajouté un fichier de compte rendu PDF directement sur l'interface GitHub, créant un commit distant non présent en local.
    - *Solution :* Rapatriement par `git fetch origin` suivi d'un `git rebase origin/main` propre pour rejouer notre commit au sommet de la branche sans polluer l'historique avec un merge commit.
-4. **Optimisation des performances Streamlit (TP3) :**
-   - *Incident :* Latence perceptible lors de chaque clic dans l'interface web.
-   - *Cause :* Le script Streamlit se réexécute intégralement à chaque interaction, rechargeant le modèle `.joblib` en mémoire à chaque saisie.
-   - *Solution :* Encapsulation du chargement dans une fonction décorée avec `@st.cache_resource`, garantissant un chargement unique en mémoire vive.
+4. **Robustesse aux données aberrantes et tests de propriétés (TP4) :**
+   - *Incident :* Lors des tests Hypothesis générant des chaînes aléatoires et des caractères d'échappement, certaines longueurs extrêmes provoquaient des comportements inattendus.
+   - *Solution :* Encadrement strict par validation Pydantic (longueur maximale, nettoyage des entrées) et tests d'intégration simulant les coupures réseau et codes HTTP 500/503.
+5. **Typage strict Mypy sur le comptage des étiquettes (TP5) :**
+   - *Incident :* L'analyseur de type `mypy ui` levait une erreur d'incompatibilité de type `Argument 1 to "sorted" has incompatible type "dict_items[str | None, int]"`.
+   - *Cause :* Les requêtes en échec réseau retournaient un label `None`, polluant le dictionnaire `Counter` avec des clés optionnelles non ordonnables.
+   - *Solution :* Typage explicite `compte: Counter[str]` et filtrage strict des labels non nuls ou substitution par une étiquette explicite `"REFUS OU ERREUR"`.
 
 ---
 
-## 7. Ce que nous ferions autrement
+## 7. Ce que nous ferions pour un passage à l'échelle industrielle
 
-Avec le recul de ces trois séances et dans un contexte d'ingénierie logicielle d'entreprise :
-1. **Intégration d'un outil de versionnage de données (DVC) :** Plutôt que de reposer sur un script de régénération manuel, coupler Git à DVC et un bucket cloud (S3 / GCS) permettrait de lier formellement chaque version du modèle au hash exact des données d'entraînement.
-2. **Déploiement découplé via une API REST (FastAPI) :** Séparer l'interface Streamlit du modèle en déployant ce dernier derrière un microservice FastAPI containerisé avec Docker. Cela permettrait à d'autres applications de l'entreprise (CRM, ERP, application mobile) de consommer les prédictions via un endpoint unique.
-3. **Surveillance continue de la dérive lexicale (*Data & Concept Drift*) :** En production, le langage des utilisateurs et les produits évoluent continuellement. L'intégration d'un moniteur de dérive (ex. Evidently AI) analyserait l'évolution des scores de confiance pour déclencher des alertes et des ré-entraînements automatisés.
+Avec le recul de l'ensemble des cinq séances et dans un contexte d'ingénierie logicielle d'entreprise :
+1. **Conteneurisation et orchestration (Docker & Kubernetes) :** Packager l'API FastAPI et le frontend Streamlit dans des images Docker multi-stage légères basées sur `python:3.11-slim`, avec déploiement managé et autoscaling horizontal (HPA) selon la charge des requêtes.
+2. **Modèles de langue séquentiels (Transformers / CamemBERT) :** Dépasser les limites structurelles de TF-IDF sur les avis mitigés et les négations inversées en fine-tunant un modèle CamemBERT ou RoBERTa-français, exécuté sur GPU ou via une inférence optimisée avec ONNX Runtime.
+3. **Versionnage des données et du modèle (DVC & MLflow) :** Lier formellement chaque commit Git à un hash immuable des jeux de données d'entraînement stockés sur un bucket S3/GCS, avec registre centralisé des artefacts et suivi des métriques d'expérimentation.
+4. **Surveillance continue de la dérive lexicale (*Data & Concept Drift*) :** En production, le vocabulaire des consommateurs évolue continuellement. L'intégration d'un moniteur de dérive (ex. Evidently AI / Prometheus) analyserait en continu la distribution des scores de confiance pour déclencher des alertes et des ré-entraînements automatisés.
 
 ---
 
 ## 8. Répartition du travail au sein du binôme
 
-Le travail a été réalisé en binôme équilibré et complémentaire tout au long des trois séances :
+Le travail a été réalisé en binôme équilibré et complémentaire tout au long des cinq séances de travaux pratiques :
 
-| Membre | Contributions détaillées sur les 3 TP |
-| :--- | :--- |
-| **Manal Wassila** | - Configuration de l'environnement virtuel local et des dépendances.<br>- Exécution des scripts d'entraînement démo et Allociné, analyse des métriques de classification.<br>- Développement des fonctions pures de `ui/helpers.py`, implémentation de l'interface Streamlit et tests unitaires `test_ui.py`.<br>- Résolution des incidents Git et maintien du dépôt à 45 tests validés. |
-| **Hiba Ayatallah** | - Cadrage méthodologique des cas 1, 2 et 3, rédaction des fiches de décision conformes.<br>- Création et administration du dépôt GitHub distant, gestion des collaborateurs et des droits.<br>- Évaluation qualitative des erreurs du modèle sur les avis mitigés et rédaction des rapports de synthèse.<br>- Recette fonctionnelle de l'interface Streamlit et validation des seuils métier. |
+| Membre | Rôle | Contributions détaillées sur l'ensemble des 5 TP |
+| :--- | :---: | :--- |
+| **Hiba Ayatallah** | **Membre A** | - **TP1 :** Création et administration du dépôt GitHub distant, cadrage méthodologique multicritère des cas d'usage, rédaction des fiches de décision conformes.<br>- **TP2 :** Cadrage métier, validation des métriques de classification et des seuils F1 macro, analyse de la matrice de confusion.<br>- **TP3 :** Validation des endpoints `/health` et `/predict`, tests manuels Swagger et vérification du démarrage *fail-fast*.<br>- **TP4 :** Rédaction et annotation des avis du jeu d'or (`data/jeu_or.csv`), identification des cas difficiles et erreurs connues (`test_jeu_or.py`), conception des tests d'intégration et pannes 500 (`test_integration.py`), intégration des linters `ruff`, typage `mypy` et configuration `pre-commit`.<br>- **TP5 :** Recette des codes d'erreur et de l'indisponibilité API (T32), validation de l'ingestion de lot et export CSV (T33), rédaction des réponses argumentées dans `docs/semaine5.md`, mise à jour du journal T0-T34 et rédaction des synthèses. |
+| **Manal Wassila** | **Membre B** | - **TP1 :** Configuration de l'environnement virtuel local Python 3.11, diagnostic de build et CI GitHub Actions.<br>- **TP2 :** Pipeline scikit-learn, entraînement du modèle sur le corpus Allociné et démo, analyse qualitative des erreurs d'inférence.<br>- **TP3 :** Architecture de l'API FastAPI, implémentation des schémas Pydantic (`schemas.py`), endpoints et tests d'API (`test_api.py`).<br>- **TP4 :** Implémentation des tests aux limites et des propriétés Hypothesis (`test_limites.py`), analyse de la courbe de seuil (`courbe_seuil.py`), gestion de l'abstention à 0.60, rédaction de `docs/semaine4.md` et `Resume/RESUME_TP4.md`.<br>- **TP5 :** Implémentation du client HTTP typé (`ui/client.py`), interface Streamlit découplée (`ui/app.py`), tests unitaires client UI (`test_ui_client.py`), validation des contrôles T29 à T31 sur l'interface utilisateur. |
 
 ---
 

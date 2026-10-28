@@ -24,20 +24,20 @@
 
 - **Points observés sur la courbe (`python src/courbe_seuil.py`)** :
   - **Seuil 0.50** : 58 avis traités (100 %), 7 erreurs, exactitude de 87.9 %, 0 avis envoyé à un humain.
-  - **Seuil 0.60** : 42 avis traités (72.4 %), 2 erreurs, exactitude de 95.2 %, 16 avis renvoyés à un humain (27.6 %).
-  - **Seuil 0.70** : 37 avis traités (63.8 %), 0 erreur, exactitude de 100.0 %, 21 avis renvoyés à un humain (36.2 %).
-- **Seuil retenu** : 0.60. Part des avis envoyés à un humain : 27.6 % (16 avis sur 58).
-- **Justification** : Le seuil de 0.60 constitue le point d'équilibre optimal entre automatisation et fiabilité. Il permet d'éliminer plus de 71 % des erreurs (passant de 7 erreurs à seulement 2) et d'élever l'exactitude de 87.9 % à 95.2 %, tout en maintenant un taux de traitement automatique proche de trois quarts du flux (72.4 %). Choisir 0.70 atteindrait une exactitude parfaite sur le jeu de test mais surchargerait les équipes humaines en bloquant plus d'un tiers des dossiers.
+  - **Seuil 0.60** : 47 avis traités (81.0 %), 4 erreurs, exactitude de 91.5 %, 11 avis renvoyés à un humain (19.0 %).
+  - **Seuil 0.70** : 33 avis traités (56.9 %), 0 erreur, exactitude de 100.0 %, 25 avis renvoyés à un humain (43.1 %).
+- **Seuil retenu** : 0.60. Part des avis envoyés à un humain : 19.0 % (11 avis sur 58).
+- **Justification** : Le seuil de 0.60 constitue le point d'équilibre optimal entre automatisation et fiabilité. Il permet d'éliminer près de 43 % des erreurs (passant de 7 erreurs à 4) et d'élever l'exactitude de 87.9 % à 91.5 %, tout en maintenant un taux d'automatisation élevé (81.0 %). Choisir 0.70 atteindrait une exactitude de 100 % sur ce jeu de test mais surchargerait les équipes humaines en bloquant plus de 43 % des dossiers.
 
 ## 4. Jeu d'or
 
-- **Bilan (`python src/bilan_jeu_or.py`)** : sur 20 avis annotés : 15 avis justes (75.0 %), 3 abstentions (15.0 %), 2 erreurs franches déclarées (10.0 %).
+- **Bilan (`python src/bilan_jeu_or.py`)** : sur 20 avis annotés : 13 avis justes (65.0 %), 5 abstentions (25.0 %), 2 erreurs franches déclarées (10.0 %).
 - **Ce que ces chiffres disent du modèle** :
   - Le modèle linéaire TF-IDF capture avec une grande précision les avis marchands directs contenant des adjectifs forts et univoques.
   - Il échoue sur les structures linguistiques complexes :
-    1. **La négation portant sur un terme positif** (`"Je ne recommande pas ce vendeur"`) : la présence du terme fréquent `"recommande"` l'emporte sur la négation, générant une prédiction erronée `POSITIVE` (0.69).
-    2. **Le changement de domaine thématique** (`"Scénario ennuyeux, je me suis endormi avant la fin"`) : le lexique cinématographique est absent du vocabulaire d'e-commerce, aboutissant à une mauvaise classification (score 0.66).
-  - L'abstention joue son rôle de filet de sécurité sur les textes nuancés ou hors domaine (`"Un film magnifique..."`, confiance 0.56 < 0.60), évitant une décision algorithmique injustifiée.
+    1. **La négation portant sur un terme positif** (`"Je ne recommande pas ce vendeur"`) : la présence du terme fréquent `"recommande"` l'emporte sur la négation, générant une prédiction erronée `POSITIVE` (0.67).
+    2. **Le changement de domaine thématique** (`"Scénario ennuyeux, je me suis endormi avant la fin"`) : le lexique cinématographique est absent du vocabulaire d'e-commerce, aboutissant à une mauvaise classification (score 0.65).
+  - L'abstention joue son rôle de filet de sécurité sur les textes nuancés ou hors domaine (`"Un film magnifique..."`, confiance 0.51 < 0.60, ou `"Arrivé cassé, bravo le transporteur"`, confiance 0.55 < 0.60), évitant une décision algorithmique erronée.
 
 ## 5. Outils statiques
 

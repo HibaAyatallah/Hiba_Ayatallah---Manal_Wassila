@@ -1,6 +1,6 @@
 # Compte rendu : Du cadrage au modèle de sentiment (TP1 & TP2)
 
-**Binôme :** Manal Wassila ([@ManalWassila](https://github.com/ManalWassila)) et Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah))  
+**Binôme :** Hiba Ayatallah ([@HibaAyatallah](https://github.com/HibaAyatallah)) et Manal Wassila ([@ManalWassila](https://github.com/ManalWassila))  
 **Dépôt :** [https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila](https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila)  
 **Date :** 14 octobre 2026  
 **Module :** Développement et déploiement d'applications intelligentes — Pr. A. Larhlimi  
@@ -195,8 +195,8 @@ Avec le recul acquis et dans le contexte d'une équipe produit industrielle :
 
 | Membre | Contributions et tâches prises en charge |
 | :--- | :--- |
-| **Manal Wassila** | Mise en place de l'environnement virtuel local, exécution des scripts de génération de démo et d'entraînement Allociné, analyse des erreurs du modèle, validation des 42 tests pytest et synchronisation du dépôt Git. |
-| **Hiba Ayatallah** | Cadrage des cas métiers (cas 1, 2 et 3), vérification de la conformité des fiches markdown, gestion du dépôt GitHub distant, documentation de synthèse de projet et validation croisée des métriques. |
+| **Hiba Ayatallah** (Membre A) | Cadrage des cas métiers (cas 1, 2 et 3), vérification de la conformité des fiches markdown, gestion du dépôt GitHub distant, documentation de synthèse de projet et validation croisée des métriques. |
+| **Manal Wassila** (Membre B) | Mise en place de l'environnement virtuel local, exécution des scripts de génération de démo et d'entraînement Allociné, analyse des erreurs du modèle, validation des 42 tests pytest et synchronisation du dépôt Git. |
 
 ---
 

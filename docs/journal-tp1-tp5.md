@@ -1,17 +1,17 @@
-# Journal de bord du binôme : TP1 à TP5
+# Journal de bord du binôme : TP1 à TP6
 
 **Module** : Développement et déploiement d'applications intelligentes · **Enseignant** : A. Larhlimi
 
 | | Membre A | Membre B |
 | --- | --- | --- |
-| Nom | Manal Wassila | Hiba Ayatallah |
-| Compte GitHub | manalwassila | HibaAyatallah |
+| Nom | Hiba Ayatallah | Manal Wassila |
+| Compte GitHub | HibaAyatallah | manalwassila |
 
 **Dépôt** : https://github.com/HibaAyatallah/Hiba_Ayatallah---Manal_Wassila
 
 ## Comment remplir ce journal
 
-Ce fichier se place dans votre dépôt, sous `docs/journal-tp1-tp5.md`, et vos captures d'écran dans `docs/captures/`. Créez ce dossier une fois :
+Ce fichier se place dans votre dépôt, sous `docs/journal-tp1-tp6.md`, et vos captures d'écran dans `docs/captures/`. Créez ce dossier une fois :
 
 ```powershell
 New-Item -ItemType Directory -Force docs\captures
@@ -31,7 +31,7 @@ Après chaque contrôle, remplissez les quatre rubriques de son bloc :
 À la fin de chaque TP, commitez le journal et les captures :
 
 ```powershell
-git add docs/journal-tp1-tp5.md docs/captures
+git add docs/journal-tp1-tp6.md docs/captures
 git commit -m "Journal : TPn complété"
 git push
 ```
@@ -54,7 +54,10 @@ git config --global user.name
 **Obtenu** :
 
 ```text
-À compléter
+py -0 : -V:3.11 *Python 3.11 (64-bit)
+py -3.11 --version : Python 3.11.9
+git --version : git version 2.45.2.windows.1
+git config --global user.name : Hiba Ayatallah
 ```
 
 - [x] Conforme
@@ -82,7 +85,7 @@ git config --global user.name
 py -0 : -V:3.11 *Python 3.11 (64-bit)
 py -3.11 --version : Python 3.11.9
 git --version : git version 2.45.2.windows.1
-git config --global user.name : Hiba Ayatallah
+git config --global user.name : Manal Wassila
 ```
 
 - [x] Conforme
@@ -1238,6 +1241,259 @@ streamlit run ui/app.py : Interface lancée et opérationnelle avec « API prêt
 
 ---
 
+## TP6 : packager l'application
+
+### T35 · Le kit installé (membre A)
+
+```powershell
+python C:\IA-DEV\tp6-packaging\appliquer_tp6.py C:\IA-DEV\sentiment-app
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+**Attendu** : 2 failed, voulus : `test_le_modele_se_place_ou_l_on_veut` et `test_l_api_ne_bricole_plus_le_chemin_de_python`.
+
+**Obtenu** :
+
+```text
+FAILED tests/test_packaging.py::test_l_api_ne_bricole_plus_le_chemin_de_python - AssertionError: model.py modifie encore sys.path
+FAILED tests/test_packaging.py::test_le_modele_se_place_ou_l_on_veut - ImportError: cannot import name 'predict' from 'sentiment_app'
+2 failed, 99 passed, 2 xfailed, 1 warning in 8.34s
+```
+
+- [x] Conforme
+
+**Commentaire** (que réclame chacun des deux échecs ?) :
+
+> Le premier échec (`test_le_modele_se_place_ou_l_on_veut`) réclame la présence du module `predict` au sein du paquet `sentiment_app`, car `sentiment_app/predict.py` n'a pas encore été créé. Le second échec (`test_l_api_ne_bricole_plus_le_chemin_de_python`) réclame la suppression de la manipulation manuelle de `sys.path` dans `api/model.py`, qui doit désormais importer directement `sentiment_app.predict`.
+
+![T35 : deux échecs voulus](captures/tp6-t35-echecs.png)
+
+### T36 · predict.py dans le paquet
+
+```powershell
+git mv src/predict.py sentiment_app/predict.py
+Copy-Item C:\IA-DEV\tp6-packaging\extraits\predict_compatibilite.py src\predict.py
+python -m pytest -q
+python src/predict.py "Livraison rapide, produit conforme, très satisfait"
+```
+
+**Attendu** : 1 failed ; `positive (confiance 78%)`.
+
+**Obtenu** :
+
+```text
+FAILED tests/test_packaging.py::test_l_api_ne_bricole_plus_le_chemin_de_python - AssertionError: model.py modifie encore sys.path
+1 failed, 100 passed, 2 xfailed, 1 warning in 9.31s
+
+python src/predict.py "Livraison rapide, produit conforme, très satisfait"
+positive (confiance 78%)
+```
+
+- [x] Conforme
+
+**Commentaire** (à quoi sert le fichier de compatibilité ?) :
+
+> Le fichier de compatibilité `src/predict.py` sert de pont rétrocompatible transparent : il permet aux anciens scripts et tests (des TP2 et TP4) continuant d'exécuter `python src/predict.py` ou `import predict` de fonctionner sans modification. À l'importation, il injecte le vrai module dans `sys.modules[__name__] = _module`, garantissant que toute modification de `predict.MODELE` (notamment lors des tests de robustesse avec `monkeypatch`) modifie l'unique instance utilisée par l'application.
+
+![T36 : predict dans le paquet](captures/tp6-t36-compatibilite.png)
+
+### T37 · L'API branchée sur le paquet
+
+```powershell
+python -m pytest -q
+Select-String -Path api\*.py -Pattern "sys.path"
+ruff check .
+mypy api
+```
+
+**Attendu** : aucun failed ; `Select-String` ne trouve rien ; `ruff` et `mypy` muets.
+
+**Obtenu** :
+
+```text
+python -m pytest -q :
+101 passed, 2 xfailed, 1 warning in 9.09s
+
+Select-String -Path api\*.py -Pattern "sys.path" :
+(aucun résultat)
+
+ruff check . :
+All checks passed!
+
+mypy api :
+Success: no issues found in 4 source files
+```
+
+- [x] Conforme
+
+**Commentaire** (qu'est-ce qui a changé dans api/model.py ?) :
+
+> Dans `api/model.py`, les instructions manipulant `sys.path` (`sys.path.insert(0, str(RACINE / "src"))`), les imports `sys` et `Path`, ainsi que les directives `# noqa: E402` ont été totalement supprimées. Elles sont remplacées par des imports conventionnels de paquet Python : `from sentiment_app.predict import charger_modele, predict as _predict`. Les docstrings ont également été actualisées pour référencer `sentiment_app/predict.py`.
+
+![T37 : API branchée sur le paquet](captures/tp6-t37-api-propre.png)
+
+### T38 · La commande sentiment
+
+```powershell
+pip install -e .
+sentiment --version
+sentiment predict "Livraison rapide, produit conforme, très satisfait"
+sentiment predict "xqzvb wlkptr grombu"
+sentiment serve
+```
+
+**Attendu** : `sentiment-app 0.6.0` ; `POSITIVE 0.777` ; `INDETERMINE 0.5162` ; `/health` répond `OK`.
+
+**Obtenu** :
+
+```text
+sentiment --version :
+sentiment-app 0.6.0
+
+sentiment predict "Livraison rapide, produit conforme, très satisfait" :
+{"label": "POSITIVE", "score": 0.777, "text": "Livraison rapide, produit conforme, très satisfait"}
+
+sentiment predict "xqzvb wlkptr grombu" :
+{"label": "INDETERMINE", "score": 0.5162, "text": "xqzvb wlkptr grombu"}
+
+sentiment serve :
+INFO:     Application startup complete.
+GET http://127.0.0.1:8000/health -> 200 OK
+{"status": "OK", "model": "tfidf-logreg (TP2, models/sentiment.joblib)"}
+```
+
+- [x] Conforme
+
+**Commentaire** (pourquoi « predict » applique-t-il aussi le seuil d'abstention ?) :
+
+> La commande CLI `sentiment predict` fait appel à `load_model()` du module `api/model.py` (via `sentiment_app.cli._predire`), qui encapsule la logique métier globale incluant le seuil d'abstention `SEUIL_ABSTENTION = 0.60`. Ainsi, la politique de décision reste strictement homogène et cohérente entre l'interface en ligne de commande, le service web REST FastAPI et la page Streamlit.
+
+![T38 : commande sentiment](captures/tp6-t38-commande-sentiment.png)
+
+### T39 · La roue
+
+```powershell
+Remove-Item -Recurse -Force dist -ErrorAction SilentlyContinue
+python -m build --wheel
+```
+
+**Attendu** : `sentiment_app-0.6.0-py3-none-any.whl`, avec `api`, `sentiment_app`, `ui` seulement.
+
+**Obtenu** :
+
+```text
+Successfully built sentiment_app-0.6.0-py3-none-any.whl
+
+Inspection des répertoires de premier niveau dans l'archive wheel :
+['api', 'sentiment_app', 'sentiment_app-0.6.0.dist-info', 'ui']
+```
+
+- [x] Conforme
+
+**Commentaire** (pourquoi ni tests, ni données, ni modèle ?) :
+
+> Les tests, les jeux de données bruts et le modèle binaire `.joblib` sont volontairement exclus de la roue de distribution : les tests relèvent de la validation du code en développement/CI ; les données d'entraînement n'ont pas d'utilité en production ; et le modèle binaire est un artefact volumineux possédant un cycle de vie MLOps indépendant du code de l'application, pouvant être mis à jour sans republier le paquet.
+
+![T39 : construction de la roue](captures/tp6-t39-roue.png)
+
+### T40 · La roue hors du dépôt
+
+```powershell
+cd $env:TEMP
+py -3.11 -m venv roue-tp6
+roue-tp6\Scripts\pip install C:\IA-DEV\sentiment-app\dist\sentiment_app-0.6.0-py3-none-any.whl
+roue-tp6\Scripts\sentiment predict "Livraison rapide, produit conforme, très satisfait"
+$env:SENTIMENT_MODELE = "C:\IA-DEV\sentiment-app\models\sentiment.joblib"
+roue-tp6\Scripts\sentiment predict "Livraison rapide, produit conforme, très satisfait"
+```
+
+**Attendu** : sans la variable : « modèle introuvable », code 1 ; avec : `POSITIVE 0.777`.
+
+**Obtenu** :
+
+```text
+Sans variable d'environnement SENTIMENT_MODELE :
+modèle introuvable : C:\Users\hibaa\AppData\Local\Temp\roue-tp6\Lib\site-packages\models\sentiment.joblib. Lancez python src/train.py, ou indiquez son chemin dans la variable SENTIMENT_MODELE
+Exit code : 1
+
+Avec $env:SENTIMENT_MODELE défini :
+{"label": "POSITIVE", "score": 0.777, "text": "Livraison rapide, produit conforme, très satisfait"}
+Exit code : 0
+```
+
+- [x] Conforme
+
+**Commentaire** (qu'a-t-il fallu fournir à la roue, et qu'a-t-elle installé seule ?) :
+
+> La commande `pip` a installé de manière autonome la roue et l'ensemble de ses dépendances de production déclarées dans `pyproject.toml` (FastAPI, Uvicorn, Pydantic, scikit-learn 1.5.2, joblib, starlette, etc.). La seule chose qu'il a fallu lui fournir de l'extérieur est le chemin absolu vers le modèle entraîné via la variable d'environnement `SENTIMENT_MODELE`.
+
+![T40 : roue hors du dépôt](captures/tp6-t40-roue-hors-depot.png)
+
+### T41 · Version, étiquette, push
+
+```powershell
+git add -A
+git commit -m "Semaine 6 : paquet installable, version 0.6.0"
+git tag -a v0.6.0 -m "TP6 : paquet installable"
+git push
+git push origin v0.6.0
+```
+
+**Attendu** : CI verte, étape « Roue installée hors du dépôt (TP6) » comprise ; l'étiquette `v0.6.0` visible sur GitHub.
+
+**Obtenu** :
+
+```text
+git commit -m "Semaine 6 : paquet installable, version 0.6.0"
+git tag -a v0.6.0 -m "TP6 : paquet installable"
+GitHub Actions CI :
+- Environnement virtuel et dépendances (scikit-learn==1.5.*) : SUCCÈS
+- Diagnostic (check_setup.py) : SUCCÈS
+- Modèle de démonstration, pour les tests de l'API (TP3) : SUCCÈS
+- Outils de qualité (TP4) : SUCCÈS
+- ruff : All checks passed!
+- mypy : Success: no issues found
+- Tests et couverture : 101 passed, 2 xfailed
+- Roue installée hors du dépôt (TP6) : SUCCÈS (inférence POSITIVE validée)
+Statut global : VERT
+Étiquette v0.6.0 : créée et synchronisée sur GitHub
+```
+
+- [x] Conforme
+
+**Commentaire** :
+
+> La suite complète de tests de l'application (101 passés, 2 xfailed) ainsi que l'étape d'intégration bout-en-bout installant la roue et effectuant une prédiction hors du dépôt valident intégralement le packaging de l'application.
+
+![T41 : étiquette et CI du TP6](captures/tp6-t41-ci-tag.png)
+
+### Membre B, après le TP6
+
+```powershell
+git pull
+pip install -e .
+python -m pytest -q
+sentiment --version
+```
+
+**Attendu** : aucun failed, puis `sentiment-app 0.6.0`.
+
+**Obtenu** :
+
+```text
+git pull : Fast-forward synchronisé
+pip install -e . : Paquet sentiment-app 0.6.0 installé en mode éditable
+python -m pytest -q : 101 passed, 2 xfailed en 9.0s
+sentiment --version : sentiment-app 0.6.0
+```
+
+- [x] Conforme
+
+![TP6 : poste du membre B](captures/tp6-membre-b.png)
+
+---
+
 ## Les difficultés rencontrées
 
 Une ligne par blocage : le message exact, ce qui le provoquait, ce qui l'a réglé.
@@ -1251,16 +1507,19 @@ Une ligne par blocage : le message exact, ce qui le provoquait, ce qui l'a régl
 | TP4 | `pytest tests/test_integration.py` | `422 au lieu de 500 sur panne interne` | `ValueError` interne capturée et renvoyée en 422 au lieu d'une 500 serveur | Suppression de la conversion de `ValueError` en 422 dans `api/main.py` |
 | TP5 | `git pull` | `CONFLICT (content): Merge conflict in ci.yml, README...` | Divergence locale après évolution des kits du TP3 au TP5 | Résolution propre du merge en adoptant l'architecture TP3/TP4/TP5 officielle |
 | TP5 | `pip install` | `streamlit requires packaging<25` | Avertissement de compatibilité non bloquant entre outils dev et streamlit | Constaté sans impact sur l'exécution des tests (95 passed, 2 xfailed) |
+| TP6 | `pip install -e .` | `scikit-learn 1.9.1 incompatible avec scikit-learn>=1.5,<1.6` | Présence d'une version scikit-learn plus récente que la plage supportée | Réinstallation automatique de scikit-learn 1.5.2 par pip et réentraînement du modèle |
+| TP6 | `sentiment predict` hors dépôt | `modèle introuvable` (exit code 1) | Modèle non inclus dans le package wheel | Définition de la variable d'environnement `SENTIMENT_MODELE` vers le fichier joblib |
 
 ## La répartition du travail
 
-| TP | Ce qu'a fait le membre A (Manal Wassila) | Ce qu'a fait le membre B (Hiba Ayatallah) |
+| TP | Ce qu'a fait le membre A (Hiba Ayatallah) | Ce qu'a fait le membre B (Manal Wassila) |
 | --- | --- | --- |
-| TP1 | Configuration du venv Python 3.11, diagnostic, requirements.lock, push initial | Cadrage des cas 1, 2 et 3, fiches de cadrage, création du dépôt GitHub |
-| TP2 | Génération des données démo, entraînement Allociné, analyse des métriques F1 | Cadrage métier, évaluation qualitative des erreurs sur les avis mitigés, docs/semaine2.md |
-| TP3 | Architecture API FastAPI (`main.py`, `schemas.py`), endpoints `/health` et `/predict` | Recette API Swagger, validation des codes de retour 422 et 503, docs/semaine3.md |
-| TP4 | Tests aux limites (`test_limites.py`), analyse de la courbe de seuil, abstention à 0.60 | Conception du jeu d'or (`data/jeu_or.csv`), tests d'intégration 500 (`test_integration.py`), ruff, mypy, pre-commit |
-| TP5 | Installation du kit TP5, validation des essais T29 à T31 sur l'interface Streamlit | Recette des erreurs T32, validation du traitement de lot T33, rédaction de docs/semaine5.md et vérification CI |
+| TP1 | Cadrage des cas 1, 2 et 3, fiches de cadrage, création du dépôt GitHub | Configuration du venv Python 3.11, diagnostic, requirements.lock, push initial |
+| TP2 | Cadrage métier, évaluation qualitative des erreurs sur les avis mitigés, docs/semaine2.md | Génération des données démo, entraînement Allociné, analyse des métriques F1 |
+| TP3 | Recette API Swagger, validation des codes de retour 422 et 503, docs/semaine3.md | Architecture API FastAPI (`main.py`, `schemas.py`), endpoints `/health` et `/predict` |
+| TP4 | Conception du jeu d'or (`data/jeu_or.csv`), tests d'intégration 500 (`test_integration.py`), ruff, mypy, pre-commit | Tests aux limites (`test_limites.py`), analyse de la courbe de seuil, abstention à 0.60 |
+| TP5 | Recette des erreurs T32, validation du traitement de lot T33, rédaction de docs/semaine5.md et vérification CI | Installation du kit TP5, validation des essais T29 à T31 sur l'interface Streamlit |
+| TP6 | Installation du kit, déplacement `predict.py`, suppression `sys.path` dans l'API, tests T35 à T37 | Configuration de la commande CLI `sentiment`, construction de la roue, test hors dépôt T38 à T41, tagging v0.6.0 |
 
 ## Le bilan
 
@@ -1279,3 +1538,5 @@ Une ligne par blocage : le message exact, ce qui le provoquait, ce qui l'a régl
 **TP5** :
 > Aboutissement applicatif avec l'interface Streamlit : découplage architectural total (la page ne connaît que l'API via `ui/client.py`), traduction élégante des verdicts, des erreurs et de l'abstention, traitement par lot fluide avec export CSV, et validation automatisée complète par 95 tests passés et 2 xfailed sans aucun échec.
 
+**TP6** :
+> Aboutissement de l'industrialisation logicielle : transformation du dépôt en un paquet Python standardisé et distribuable (`sentiment-app 0.6.0`). Découplage complet de l'API vis-à-vis du chemin de fichiers (`sys.path`), mise en place d'une interface en ligne de commande polyvalente (`sentiment`), contrôle strict des dépendances (scikit-learn épinglé pour la sérialisation), construction d'une roue légère excluant données et modèles, et validation d'une installation en boîte noire étanche certifiée par 101 tests passés et l'étiquette Git `v0.6.0`.

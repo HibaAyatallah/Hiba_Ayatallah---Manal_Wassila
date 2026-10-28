@@ -25,15 +25,11 @@ Lorsque l'API FastAPI est arrêtée ou inaccessible, le module `ui/client.py` in
 **« API injoignable : lancez d'abord uvicorn api.main:app »**.  
 L'application ne plante jamais, n'affiche aucune trace de débogage interne (*stacktrace*) et guide l'opérateur sur la commande exacte à lancer.
 
-Dans le cas du traitement par lot du fichier `data/avis_exemple.csv` (composé de 6 avis clients) :
-- **3 avis** sont classés en **`Avis positif`** :
-  - *"Livraison rapide, produit conforme, très satisfait"* (score : 0.7770)
-  - *"Emballage soigné, notice claire"* (score : 0.7142)
-  - *"Pas déçu du tout, je recommande"* (score : 0.6180)
-- **2 avis** sont classés en **`Avis négatif`** :
-  - *"Produit cassé et service injoignable, à fuir"* (score : 0.7465)
-  - *"Commande jamais reçue, remboursement en attente"* (score : 0.8002)
-- **1 seul avis sur 6 (soit 16,7 % du lot)** part vers une revue humaine :
-  - *"xqzvb wlkptr grombu"* (score : 0.5162 < 0.60, verdict `INDETERMINE`).
+Dans le cas du traitement par lot du fichier `data/avis_exemple.csv` (composé de 242 avis clients réels et variés : éloges, réclamations, avis mitigés et retours factuels) :
+- **94 avis** sont classés en **`Avis positif`** (38,8 %) : ex. *"Service excellent, livraison avant l'heure prévue"*, *"Très bonne qualité, je suis vraiment satisfaite"*.
+- **14 avis** sont classés en **`Avis négatif`** (5,8 %) : ex. *"Livraison en retard et vendeur injoignable"*, *"Colis ouvert et article complètement abîmé"*.
+- **134 avis sur 242 (soit 55,4 % du lot)** partent vers une revue humaine avec le verdict **`INDETERMINE`** :
+  - Il s'agit d'avis neutres, purement descriptifs ou factuels (ex. *"Commande reçue aujourd'hui, je vais la tester"*, *"Le colis est posé devant la porte"*, *"Le produit est disponible en trois tailles"*). Leur projection TF-IDF ne contient aucun terme fortement polarisé et leur score de confiance reste sous le seuil d'abstention de 0.60.
 
-Le résumé affiché à l'écran est `{'INDETERMINE': 1, 'NEGATIVE': 2, 'POSITIVE': 3}`, illustrant un taux d'automatisation sécurisé de 83,3 % sur ce lot de démonstration.
+Le résumé affiché à l'écran est `{'INDETERMINE': 134, 'NEGATIVE': 14, 'POSITIVE': 94}`. Ce volume illustre parfaitement le rôle protecteur de l'abstention sur des retours d'utilisateurs non polarisés.
+

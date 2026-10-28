@@ -66,5 +66,8 @@ def predire_lot(session: httpx.Client, textes: list[str]) -> list[Reponse]:
 
 def resumer(reponses: list[Reponse]) -> dict[str, int]:
     """Nombre d'avis par verdict ; les refus et les erreurs sont comptés à part."""
-    compte = Counter(r.label if r.ok else "REFUS OU ERREUR" for r in reponses)
+    compte: Counter[str] = Counter(
+        r.label if (r.ok and r.label is not None) else "REFUS OU ERREUR" for r in reponses
+    )
     return dict(sorted(compte.items()))
+
