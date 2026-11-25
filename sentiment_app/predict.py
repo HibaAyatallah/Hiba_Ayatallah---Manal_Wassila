@@ -7,11 +7,13 @@ Usage :
 """
 import os
 import sys
+import argparse
 from functools import lru_cache
 from pathlib import Path
 from typing import TypedDict
 
 import joblib
+import mlflow.pyfunc
 
 RACINE = Path(__file__).resolve().parents[1]
 
@@ -22,6 +24,7 @@ def chemin_modele() -> Path:
 
 
 MODELE = chemin_modele()
+URI_REGISTRE = "models:/sentiment@champion"
 
 
 class Resultat(TypedDict):
@@ -51,12 +54,35 @@ def predict(texte: str) -> Resultat:
     return {"label": str(etiquette), "score": round(score, 4)}
 
 
+@lru_cache(maxsize=1)
+def charger_registre():
+    """Charge le modèle servi depuis l'alias champion du registre MLflow."""
+    return mlflow.pyfunc.load_model(URI_REGISTRE)
+
+
+def predire(texte: str, registre: bool = False) -> Resultat:
+    if not isinstance(texte, str) or not texte.strip():
+        raise ValueError("texte vide")
+    if registre:
+        modele = charger_registre()
+        resultat = modele.predict([texte])
+        etiquette = str(resultat[0])
+        return {"label": etiquette, "score": 1.0}
+    return predict(texte)
+
+
 def main() -> int:
-    if len(sys.argv) < 2:
-        print(__doc__)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("textes", nargs="*", help="avis à prédire")
+    parser.add_argument("--registre", action="store_true", help="charger models:/sentiment@champion")
+    args = parser.parse_args()
+    textes = args.textes
+    if not textes:
+        parser.print_help()
         return 2
-    resultat = predict(" ".join(sys.argv[1:]))
-    print(f"{resultat['label']} (confiance {resultat['score']:.0%})")
+    for texte in textes:
+        resultat = predire(texte, args.registre)
+        print(f"{resultat['label']} {texte}")
     return 0
 
 

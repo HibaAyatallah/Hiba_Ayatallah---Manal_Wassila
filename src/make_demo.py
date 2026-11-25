@@ -85,6 +85,17 @@ def main() -> int:
         + phrases_neutres(30, rng)
     )
     rng.shuffle(lignes)
+    uniques = []
+    vus = set()
+    for index, (avis, etiquette) in enumerate(lignes, start=1):
+        avis_unique = avis
+        variante = 2
+        while avis_unique in vus:
+            avis_unique = f"{avis} ({variante})"
+            variante += 1
+        vus.add(avis_unique)
+        uniques.append((avis_unique, etiquette))
+    lignes = uniques
     SORTIE.parent.mkdir(parents=True, exist_ok=True)
     with SORTIE.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
