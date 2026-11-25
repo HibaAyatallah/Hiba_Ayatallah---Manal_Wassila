@@ -38,6 +38,7 @@ htmlcov/
 .ruff_cache/
 !data/jeu_or.csv
 !data/demo_reviews.csv
+!data/demo_reviews.csv.dvc
 
 # TP5
 !data/avis_exemple.csv
