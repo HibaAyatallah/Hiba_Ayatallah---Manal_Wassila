@@ -13,9 +13,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.model import Prediction, SentimentClassifier, load_model
+from api.rag_router import router as rag_router
 from api.schemas import HealthResponse, PredictRequest, PredictResponse
 from api.securite import charger_cles
 from api.v1 import router as v1_router
+from rag.generate import RagPipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("sentiment_api")
@@ -31,6 +33,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.warning("Aucune clé dans API_KEYS : les routes /v1 protégées répondront 401")
     app.state.classifier = load_model()
     logger.info("Modèle chargé avec succès : %s ; %d clé(s) d'API", app.state.classifier.model_name, nb_cles)
+    app.state.rag = RagPipeline()
+    logger.info("RAG chargé : %d chunk(s)", app.state.rag.retriever.col.count())
     yield
     logger.info("Arrêt de l'API")
 
@@ -63,6 +67,7 @@ def _classifier() -> SentimentClassifier:
 
 
 app.include_router(v1_router)
+app.include_router(rag_router)
 
 
 @app.get("/", summary="Accueil")
