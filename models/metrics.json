@@ -2,6 +2,8 @@
   "source": "demo",
   "n_train": 217,
   "n_test": 73,
-  "f1_macro": 0.8353,
-  "accuracy": 0.8356
+  "f1_macro": 0.8763,
+  "accuracy": 0.8767,
+  "recall_negative": 0.9189,
+  "recall_positive": 0.8333
 }

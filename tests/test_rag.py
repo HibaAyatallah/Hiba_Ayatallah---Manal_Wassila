@@ -162,6 +162,36 @@ def test_routes_api(retriever):
     assert c.get("/v1/rag/stats").json()["chunks"] > 0
 
 
+def test_routes_api_not_initialized_and_ingest(retriever, monkeypatch):
+    from api.rag_router import router
+
+    app = FastAPI()
+    app.include_router(router)
+    client = TestClient(app)
+    ask = client.post("/v1/rag/ask", json={"question": "Question valide"})
+    assert ask.status_code == 503
+
+    app.state.rag = RagPipeline(llm=FakeLLM(), retriever=retriever)
+    monkeypatch.setattr(
+        "rag.ingest.ingerer",
+        lambda **kwargs: {"test.md": {"chunks": 1, "tronques": 0}},
+    )
+    ingest = client.post("/v1/rag/ingest")
+    assert ingest.status_code == 200
+    assert ingest.json() == {
+        "fichiers": {"test.md": {"chunks": 1, "tronques": 0}},
+        "total": retriever.col.count(),
+    }
+
+
+def test_rag_only_app_lifespan_and_health(monkeypatch):
+    from api import rag_main
+
+    monkeypatch.setattr(rag_main, "RagPipeline", lambda: object())
+    with TestClient(rag_main.app) as client:
+        assert client.get("/health").json() == {"status": "ok", "rag": True}
+
+
 # ---- confidentialité
 def test_pas_de_sortie_reseau(monkeypatch, retriever):
     """Pendant une question, aucune connexion hors de la machine (fonctionne sans Ollama)."""

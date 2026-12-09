@@ -75,6 +75,8 @@ def entrainer(params: dict) -> tuple[Pipeline, float, str]:
         "n_test": len(test),
         "f1_macro": round(f1, 4),
         "accuracy": round(float(rapport["accuracy"]), 4),
+        "recall_negative": round(float(rapport["negative"]["recall"]), 4),
+        "recall_positive": round(float(rapport["positive"]["recall"]), 4),
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     mlflow.set_experiment("sentiment-app")

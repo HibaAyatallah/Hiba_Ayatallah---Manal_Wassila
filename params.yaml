@@ -4,7 +4,7 @@ prepare:
 
 train:
   seed: 42
-  ngram_max: 1
+  ngram_max: 3
   min_df: 2
 
 promote:
