@@ -13,5 +13,7 @@ mlflow>=3.0,<4
 dvc==3.55.*
 pathspec<0.12
 sentence-transformers==3.2.*
+openai>=1.40
+chromadb>=0.5
 shap==0.46.*
 python-dotenv==1.0.*

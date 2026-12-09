@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from typing import Any, cast
 
 import chromadb
 from chromadb.config import Settings
@@ -25,7 +26,8 @@ class Embedder:
     def trop_longs(self, textes: list[str]) -> int:
         """Nombre de textes qui dépassent la longueur maximale du modèle (donc tronqués)."""
         tok, limite = self.model.tokenizer, self.model.max_seq_length
-        return sum(len(tok(t)["input_ids"]) > limite for t in textes)
+        limite_effective = limite if limite is not None else 512
+        return sum(len(tok(t)["input_ids"]) > limite_effective for t in textes)
 
 
 def get_collection(path: str = CHROMA_DIR, name: str = COLLECTION) -> chromadb.Collection:
@@ -43,7 +45,7 @@ def ajouter(col: chromadb.Collection, emb: Embedder, chunks) -> int:
         return 0
     col.upsert(
         ids=[c.metadata["chunk_id"] for c in chunks],
-        embeddings=emb.encode([c.texte for c in chunks]),
+        embeddings=cast(Any, emb.encode([c.texte for c in chunks])),
         documents=[c.texte for c in chunks],
         metadatas=[c.metadata for c in chunks],
     )

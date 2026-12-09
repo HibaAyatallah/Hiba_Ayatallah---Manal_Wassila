@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import dataclass, field
+from typing import Any, cast
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -46,14 +47,16 @@ class LLMClient:
 
     def chat(self, system: str, user: str, *, json_mode: bool = False) -> str:
         """Envoie un couple (consigne système, message utilisateur) et renvoie le texte."""
-        extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+        extra: dict[str, Any] = (
+            {"response_format": {"type": "json_object"}} if json_mode else {}
+        )
         t0 = time.perf_counter()
         resp = self._client.chat.completions.create(
             model=self.config.model,
-            messages=[
+            messages=cast(Any, [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
-            ],
+            ]),
             temperature=self.config.temperature,
             max_tokens=self.config.max_tokens,
             **extra,
