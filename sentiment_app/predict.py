@@ -5,9 +5,8 @@ Usage :
   python src/predict.py "Livraison rapide, très satisfait"
   >>> from predict import predict ; predict("texte")
 """
-import os
-import sys
 import argparse
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import TypedDict

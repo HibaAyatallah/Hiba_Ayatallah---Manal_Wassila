@@ -24,6 +24,11 @@ class Retriever:
         where = {"tp": tp} if tp else None
         res = self.col.query(query_embeddings=self.emb.encode([question]), n_results=k, where=where)
         hits = []
-        for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
+        for doc, meta, dist in zip(
+            res["documents"][0],
+            res["metadatas"][0],
+            res["distances"][0],
+            strict=True,
+        ):
             hits.append(Hit(doc, meta["source"], meta["section"], meta["tp"], score=1.0 - dist))
         return hits

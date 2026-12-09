@@ -87,7 +87,7 @@ def main() -> int:
     rng.shuffle(lignes)
     uniques = []
     vus = set()
-    for index, (avis, etiquette) in enumerate(lignes, start=1):
+    for avis, etiquette in lignes:
         avis_unique = avis
         variante = 2
         while avis_unique in vus:

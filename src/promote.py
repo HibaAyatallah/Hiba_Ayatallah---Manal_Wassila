@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 """Sélectionne le meilleur run terminé et place son modèle en alias champion."""
-import sys
 from pathlib import Path
 
 import mlflow
@@ -34,7 +33,7 @@ def promouvoir(min_f1: float) -> int:
         print(f"Refusé : F1 {f1:.4f} < seuil {min_f1:.2f} (run {run_id})")
         return 1
 
-    source = f"runs:/<RUN_ID>/model".replace("<RUN_ID>", run_id)
+    source = "runs:/<RUN_ID>/model".replace("<RUN_ID>", run_id)
     try:
         registered = mlflow.register_model(source, MODEL_NAME)
         MlflowClient().set_registered_model_alias(MODEL_NAME, "champion", registered.version)
